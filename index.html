@@ -1,0 +1,1996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="EVNTLY — Modern Event Management System">
+<title>EVNTLY — Event Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ════════════════════════════════════════════════
+   RESET & VARIABLES
+════════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0f;
+  --surface:#111118;
+  --surface2:#18181f;
+  --surface3:#1e1e28;
+  --border:rgba(255,255,255,0.07);
+  --border2:rgba(255,255,255,0.13);
+  --accent:#e8ff47;
+  --accent-dim:rgba(232,255,71,0.10);
+  --red:#ff4f6d;
+  --red-dim:rgba(255,79,109,0.12);
+  --blue:#47c8ff;
+  --blue-dim:rgba(71,200,255,0.12);
+  --purple:#b847ff;
+  --purple-dim:rgba(184,71,255,0.12);
+  --green:#47ffb2;
+  --green-dim:rgba(71,255,178,0.12);
+  --orange:#ff8c47;
+  --orange-dim:rgba(255,140,71,0.12);
+  --text:#f0f0f5;
+  --text2:#a0a0b5;
+  --muted:#5a5a72;
+  --sidebar:72px;
+  --topbar:60px;
+  --bottom-nav:64px;
+  --r:12px;
+  --rl:18px;
+  --rxl:24px;
+  --shadow:0 8px 32px rgba(0,0,0,0.5);
+  --shadow-lg:0 20px 60px rgba(0,0,0,0.6);
+}
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:'DM Sans',sans-serif;
+  min-height:100vh;overflow-x:hidden;line-height:1.5;
+}
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:.35;
+  background:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.03'/%3E%3C/svg%3E");
+}
+button{cursor:pointer;font-family:inherit}
+input,select,textarea{font-family:inherit}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:3px}
+
+/* ════════════════════════════════════════════════
+   LAYOUT
+════════════════════════════════════════════════ */
+.app{display:flex;min-height:100vh}
+
+/* ════════════════════════════════════════════════
+   SIDEBAR
+════════════════════════════════════════════════ */
+.sidebar{
+  width:var(--sidebar);background:var(--surface);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;align-items:center;
+  position:fixed;top:0;left:0;bottom:0;z-index:200;
+  transition:width .35s cubic-bezier(.77,0,.175,1);
+  overflow:hidden;
+}
+.sidebar:hover{width:220px}
+.sidebar-logo{
+  display:flex;align-items:center;gap:12px;
+  width:100%;padding:18px 0 14px;
+  border-bottom:1px solid var(--border);
+  margin-bottom:8px;min-height:62px;
+}
+.sidebar-logo-icon{
+  min-width:72px;display:flex;align-items:center;justify-content:center;
+  font-family:'Bebas Neue',sans-serif;font-size:20px;
+  color:var(--accent);letter-spacing:2px;
+}
+.sidebar-logo-text{
+  font-family:'Bebas Neue',sans-serif;font-size:22px;
+  color:var(--accent);letter-spacing:3px;
+  white-space:nowrap;opacity:0;transition:opacity .2s;
+}
+.sidebar:hover .sidebar-logo-text{opacity:1}
+.nav-item{
+  display:flex;align-items:center;
+  width:100%;min-height:46px;
+  cursor:pointer;color:var(--muted);
+  font-size:11px;font-weight:600;letter-spacing:.8px;
+  text-transform:uppercase;white-space:nowrap;
+  position:relative;transition:all .2s;user-select:none;
+  border-left:2px solid transparent;
+}
+.nav-item:hover{color:var(--text2);background:var(--surface2)}
+.nav-item.active{color:var(--accent);border-left-color:var(--accent);background:var(--accent-dim)}
+.nav-icon-wrap{min-width:72px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.nav-label{opacity:0;transition:opacity .15s .05s;white-space:nowrap}
+.sidebar:hover .nav-label{opacity:1}
+.nav-badge{
+  margin-left:auto;margin-right:14px;
+  background:var(--accent);color:#0a0a0f;
+  font-size:9px;font-weight:800;padding:2px 6px;
+  border-radius:10px;opacity:0;transition:opacity .15s;
+}
+.sidebar:hover .nav-badge{opacity:1}
+.sidebar-footer{margin-top:auto;border-top:1px solid var(--border);padding-top:8px;width:100%}
+
+/* ════════════════════════════════════════════════
+   MAIN CONTENT AREA
+════════════════════════════════════════════════ */
+.main{margin-left:var(--sidebar);flex:1;display:flex;flex-direction:column;min-height:100vh}
+
+/* ════════════════════════════════════════════════
+   TOPBAR
+════════════════════════════════════════════════ */
+.topbar{
+  height:var(--topbar);background:var(--surface);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;position:sticky;top:0;z-index:100;
+  backdrop-filter:blur(12px);
+}
+.topbar-left{display:flex;align-items:center;gap:14px}
+.menu-btn{
+  display:none;width:34px;height:34px;border-radius:9px;
+  background:var(--surface2);border:1px solid var(--border);
+  color:var(--text2);font-size:16px;align-items:center;justify-content:center;
+}
+.topbar-titles .title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px}
+.topbar-titles .crumb{font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;margin-top:-2px}
+.crumb-sep{margin:0 4px}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.search-wrap{position:relative}
+.search-icon-el{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px;pointer-events:none}
+.search-bar{
+  background:var(--surface2);border:1px solid var(--border);
+  color:var(--text);padding:8px 12px 8px 34px;
+  border-radius:var(--r);font-size:13px;
+  width:200px;outline:none;transition:all .25s;
+}
+.search-bar:focus{border-color:var(--accent);width:250px;background:var(--surface3)}
+.search-bar::placeholder{color:var(--muted)}
+.notif-btn{
+  position:relative;width:34px;height:34px;border-radius:9px;
+  background:var(--surface2);border:1px solid var(--border);
+  color:var(--text2);font-size:15px;display:flex;
+  align-items:center;justify-content:center;transition:all .2s;
+}
+.notif-btn:hover{border-color:var(--border2);color:var(--text)}
+.notif-dot{
+  position:absolute;top:7px;right:7px;
+  width:7px;height:7px;background:var(--red);
+  border-radius:50%;border:2px solid var(--surface);
+}
+.avatar{
+  width:32px;height:32px;border-radius:9px;
+  background:linear-gradient(135deg,var(--accent),#a8c400);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Bebas Neue',sans-serif;font-size:13px;
+  color:#0a0a0f;font-weight:900;cursor:pointer;flex-shrink:0;
+}
+
+/* ════════════════════════════════════════════════
+   BUTTONS
+════════════════════════════════════════════════ */
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:8px 18px;border:none;border-radius:var(--r);
+  font-size:13px;font-weight:700;cursor:pointer;
+  transition:all .2s;white-space:nowrap;letter-spacing:.3px;
+}
+.btn-primary{background:var(--accent);color:#0a0a0f}
+.btn-primary:hover{background:#f5ff7a;transform:translateY(-1px);box-shadow:0 6px 20px rgba(232,255,71,.3)}
+.btn-primary:active{transform:translateY(0)}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border)}
+.btn-ghost:hover{color:var(--text);border-color:var(--border2)}
+.btn-danger{background:var(--red-dim);color:var(--red);border:1px solid rgba(255,79,109,.2)}
+.btn-danger:hover{background:var(--red);color:#fff;border-color:var(--red)}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-icon{
+  width:32px;height:32px;padding:0;justify-content:center;
+  background:var(--surface2);border:1px solid var(--border);
+  color:var(--text2);border-radius:8px;font-size:13px;
+}
+.btn-icon:hover{color:var(--text);border-color:var(--border2)}
+
+/* ════════════════════════════════════════════════
+   CONTENT AREA
+════════════════════════════════════════════════ */
+.content{padding:24px;flex:1;overflow-y:auto}
+.view{display:none}
+.view.active{display:block}
+
+/* ════════════════════════════════════════════════
+   STATS CARDS
+════════════════════════════════════════════════ */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px}
+.stat-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--rl);padding:20px;
+  position:relative;overflow:hidden;
+  transition:transform .2s,border-color .2s,box-shadow .2s;cursor:default;
+}
+.stat-card:hover{transform:translateY(-2px);border-color:var(--border2);box-shadow:var(--shadow)}
+.stat-glow{position:absolute;top:-20px;right:-20px;width:80px;height:80px;border-radius:50%;filter:blur(28px);opacity:.2}
+.stat-label{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:8px;font-family:'DM Mono',monospace}
+.stat-value{font-family:'Bebas Neue',sans-serif;font-size:44px;line-height:1;letter-spacing:1px;margin-bottom:6px}
+.stat-delta{font-size:11px;font-family:'DM Mono',monospace;display:flex;align-items:center;gap:4px}
+.delta-up{color:var(--green)}
+.delta-neutral{color:var(--muted)}
+
+/* ════════════════════════════════════════════════
+   SECTION HEADER
+════════════════════════════════════════════════ */
+.section-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:16px;gap:12px;flex-wrap:wrap;
+}
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px}
+.section-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* ════════════════════════════════════════════════
+   FILTER TABS
+════════════════════════════════════════════════ */
+.filter-tabs{
+  display:flex;gap:3px;
+  background:var(--surface2);padding:3px;border-radius:9px;
+}
+.tab{
+  padding:5px 13px;border-radius:7px;font-size:11px;
+  font-weight:600;cursor:pointer;border:none;
+  color:var(--muted);background:none;
+  font-family:'DM Sans',sans-serif;transition:all .2s;
+  text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;
+}
+.tab:hover{color:var(--text2)}
+.tab.active{background:var(--surface3);color:var(--accent);box-shadow:0 1px 8px rgba(0,0,0,.3)}
+
+/* ════════════════════════════════════════════════
+   VIEW TOGGLE & SORT
+════════════════════════════════════════════════ */
+.view-toggle{
+  display:flex;gap:2px;background:var(--surface2);
+  padding:3px;border-radius:8px;
+}
+.vt-btn{
+  width:28px;height:26px;border-radius:5px;border:none;
+  background:none;color:var(--muted);font-size:13px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all .2s;
+}
+.vt-btn.active{background:var(--surface3);color:var(--text)}
+.sort-select{
+  background:var(--surface2);border:1px solid var(--border);
+  color:var(--text2);padding:5px 10px;border-radius:8px;
+  font-size:12px;outline:none;cursor:pointer;-webkit-appearance:none;
+}
+
+/* ════════════════════════════════════════════════
+   EVENT CARDS
+════════════════════════════════════════════════ */
+.events-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+  gap:16px;margin-bottom:32px;
+}
+.events-grid.list-view{grid-template-columns:1fr;gap:10px}
+
+.event-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--rl);overflow:hidden;
+  transition:all .3s cubic-bezier(.23,1,.32,1);
+  cursor:pointer;animation:cardIn .4s ease backwards;
+}
+.event-card:hover{
+  transform:translateY(-4px);
+  border-color:var(--border2);
+  box-shadow:var(--shadow-lg);
+}
+.event-card:active{transform:translateY(-1px)}
+.event-card.list-view{display:flex;flex-direction:row}
+.event-card.list-view .event-banner{width:140px;min-width:140px;height:auto;min-height:110px;flex-shrink:0}
+.event-card.list-view .event-body{flex:1;display:flex;flex-direction:column;justify-content:center}
+
+@keyframes cardIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+.event-banner{
+  height:110px;position:relative;
+  display:flex;align-items:flex-start;
+  justify-content:space-between;padding:12px;
+}
+.event-banner-bg{position:absolute;inset:0;z-index:0}
+.event-banner>*{position:relative;z-index:1}
+.event-badge{
+  padding:3px 9px;border-radius:20px;
+  font-size:9px;font-weight:700;text-transform:uppercase;
+  letter-spacing:1px;font-family:'DM Mono',monospace;
+  display:flex;align-items:center;gap:4px;
+}
+.badge-live{background:rgba(255,79,109,.25);color:var(--red);border:1px solid rgba(255,79,109,.35)}
+.badge-upcoming{background:rgba(232,255,71,.18);color:var(--accent);border:1px solid rgba(232,255,71,.3)}
+.badge-past{background:rgba(90,90,114,.2);color:var(--muted);border:1px solid var(--border)}
+.badge-draft{background:rgba(71,200,255,.18);color:var(--blue);border:1px solid rgba(71,200,255,.3)}
+.live-pulse{width:6px;height:6px;border-radius:50%;background:var(--red);animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+.fav-btn{
+  width:26px;height:26px;border-radius:7px;
+  background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.1);
+  color:rgba(255,255,255,.55);font-size:13px;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;backdrop-filter:blur(4px);
+}
+.fav-btn:hover,.fav-btn.on{color:#ffcc00;background:rgba(255,204,0,.18);border-color:rgba(255,204,0,.35)}
+
+.event-body{padding:16px}
+.event-category{font-size:10px;font-family:'DM Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.event-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:.8px;line-height:1.1;margin-bottom:10px}
+.event-meta{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.event-meta-item{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--text2);font-family:'DM Mono',monospace}
+.meta-icon{color:var(--muted);width:12px;text-align:center}
+
+.cap-wrap{margin-bottom:12px}
+.cap-header{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:5px}
+.cap-bar{height:3px;background:var(--surface3);border-radius:2px;overflow:hidden}
+.cap-fill{height:100%;border-radius:2px;transition:width 1s cubic-bezier(.77,0,.175,1)}
+
+.event-footer{
+  display:flex;align-items:center;justify-content:space-between;
+  padding-top:12px;border-top:1px solid var(--border);
+}
+.pile{display:flex;align-items:center}
+.pile-dot{
+  width:24px;height:24px;border-radius:50%;
+  border:2px solid var(--surface);margin-right:-7px;
+  font-size:9px;display:flex;align-items:center;
+  justify-content:center;font-weight:700;color:#0a0a0f;
+}
+.pile-count{font-size:11px;color:var(--muted);font-family:'DM Mono',monospace}
+.card-menu{display:flex;gap:5px}
+
+/* ════════════════════════════════════════════════
+   DETAIL PANEL
+════════════════════════════════════════════════ */
+.detail-overlay{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,.75);backdrop-filter:blur(8px);
+  z-index:300;opacity:0;pointer-events:none;
+  transition:opacity .25s;
+  display:flex;align-items:stretch;justify-content:flex-end;
+}
+.detail-overlay.open{opacity:1;pointer-events:all}
+.detail-panel{
+  width:460px;max-width:100%;background:var(--surface);
+  border-left:1px solid var(--border);
+  transform:translateX(100%);
+  transition:transform .35s cubic-bezier(.23,1,.32,1);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.detail-overlay.open .detail-panel{transform:translateX(0)}
+.detail-banner{height:200px;position:relative;flex-shrink:0}
+.detail-banner-bg{position:absolute;inset:0}
+.detail-banner-content{
+  position:relative;z-index:1;padding:18px;
+  height:100%;display:flex;flex-direction:column;
+  justify-content:space-between;
+}
+.detail-top-row{display:flex;align-items:center;justify-content:space-between}
+.detail-cat-badge{
+  background:rgba(0,0,0,.4);backdrop-filter:blur(4px);
+  border:1px solid rgba(255,255,255,.15);color:#fff;
+  padding:4px 10px;border-radius:20px;
+  font-size:10px;font-family:'DM Mono',monospace;
+  text-transform:uppercase;letter-spacing:1px;
+}
+.detail-close{
+  width:32px;height:32px;border-radius:9px;
+  background:rgba(0,0,0,.4);backdrop-filter:blur(4px);
+  border:1px solid rgba(255,255,255,.1);color:#fff;
+  font-size:15px;display:flex;align-items:center;
+  justify-content:center;cursor:pointer;transition:background .2s;
+}
+.detail-close:hover{background:rgba(0,0,0,.6)}
+.detail-title{
+  font-family:'Bebas Neue',sans-serif;font-size:28px;
+  letter-spacing:1px;color:#fff;
+  text-shadow:0 2px 12px rgba(0,0,0,.5);
+}
+.detail-body{flex:1;overflow-y:auto;padding:22px}
+.detail-section{margin-bottom:22px}
+.detail-section-label{
+  font-family:'Bebas Neue',sans-serif;font-size:13px;
+  letter-spacing:2px;color:var(--muted);margin-bottom:12px;
+}
+.detail-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.detail-info-item{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:10px;padding:12px;
+}
+.detail-info-label{font-size:10px;font-family:'DM Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.detail-info-value{font-size:14px;font-weight:500;color:var(--text)}
+.detail-cap-box{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:10px;padding:16px;margin-bottom:20px;
+}
+.detail-cap-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.detail-cap-bar{height:6px;background:var(--surface3);border-radius:3px;overflow:hidden}
+.detail-cap-fill{height:100%;border-radius:3px;transition:width 1.2s cubic-bezier(.77,0,.175,1)}
+.detail-cap-sub{font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;margin-top:8px}
+.detail-footer{
+  padding:14px 22px;border-top:1px solid var(--border);
+  display:flex;gap:10px;flex-shrink:0;
+}
+
+/* ════════════════════════════════════════════════
+   MODAL
+════════════════════════════════════════════════ */
+.modal-overlay{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,.88);backdrop-filter:blur(12px);
+  z-index:400;display:flex;align-items:center;
+  justify-content:center;padding:16px;
+  opacity:0;pointer-events:none;transition:opacity .25s;
+}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{
+  background:var(--surface);
+  border:1px solid var(--border2);
+  border-radius:var(--rxl);width:560px;max-width:100%;
+  max-height:92vh;overflow-y:auto;
+  transform:scale(.94) translateY(16px);
+  transition:transform .3s cubic-bezier(.23,1,.32,1);
+}
+.modal-overlay.open .modal{transform:scale(1) translateY(0)}
+.modal-header{
+  padding:22px 24px 0;
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:18px;
+}
+.modal-title{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:2px}
+.modal-close{
+  width:30px;height:30px;border-radius:8px;
+  border:1px solid var(--border);background:var(--surface2);
+  color:var(--muted);cursor:pointer;font-size:15px;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;
+}
+.modal-close:hover{color:var(--text)}
+.modal-body{padding:0 24px 20px}
+.modal-footer{
+  padding:14px 24px;border-top:1px solid var(--border);
+  display:flex;justify-content:flex-end;gap:10px;
+}
+
+/* ════════════════════════════════════════════════
+   FORM
+════════════════════════════════════════════════ */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-row.full{grid-template-columns:1fr}
+.form-group{margin-bottom:14px}
+.form-label{
+  display:flex;align-items:center;gap:5px;
+  font-size:10px;text-transform:uppercase;
+  letter-spacing:1.5px;color:var(--muted);
+  font-family:'DM Mono',monospace;margin-bottom:7px;
+}
+.req{color:var(--red)}
+.form-input{
+  width:100%;background:var(--surface2);
+  border:1px solid var(--border);color:var(--text);
+  padding:10px 13px;border-radius:10px;font-size:13px;
+  outline:none;transition:border-color .2s,background .2s;
+  -webkit-appearance:none;
+}
+.form-input:focus{border-color:rgba(232,255,71,.5);background:var(--surface3)}
+.form-input::placeholder{color:var(--muted)}
+.form-input.err{border-color:var(--red)!important}
+select.form-input option{background:var(--surface2)}
+textarea.form-input{resize:vertical;min-height:72px}
+.form-err-msg{font-size:11px;color:var(--red);margin-top:4px;display:none}
+.show-err .form-err-msg{display:block}
+.show-err .form-input{border-color:var(--red)}
+.color-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.c-swatch{
+  width:28px;height:28px;border-radius:8px;cursor:pointer;
+  border:2px solid transparent;transition:all .2s;flex-shrink:0;
+}
+.c-swatch:hover{transform:scale(1.15)}
+.c-swatch.sel{border-color:#fff;transform:scale(1.1);box-shadow:0 0 0 2px rgba(255,255,255,.2)}
+
+/* ════════════════════════════════════════════════
+   CONFIRM DIALOG
+════════════════════════════════════════════════ */
+.confirm-overlay{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,.88);backdrop-filter:blur(10px);
+  z-index:500;display:flex;align-items:center;
+  justify-content:center;padding:16px;
+  opacity:0;pointer-events:none;transition:opacity .2s;
+}
+.confirm-overlay.open{opacity:1;pointer-events:all}
+.confirm-box{
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:var(--rl);width:380px;max-width:100%;
+  padding:28px;transform:scale(.95);
+  transition:transform .25s cubic-bezier(.23,1,.32,1);
+}
+.confirm-overlay.open .confirm-box{transform:scale(1)}
+.confirm-icon{font-size:34px;margin-bottom:14px}
+.confirm-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px;margin-bottom:8px}
+.confirm-msg{font-size:13px;color:var(--text2);margin-bottom:22px;line-height:1.6}
+.confirm-btns{display:flex;gap:10px;justify-content:flex-end}
+
+/* ════════════════════════════════════════════════
+   MOBILE SEARCH OVERLAY
+════════════════════════════════════════════════ */
+.search-overlay{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,.92);backdrop-filter:blur(14px);
+  z-index:350;display:flex;flex-direction:column;
+  padding:20px;opacity:0;pointer-events:none;transition:opacity .2s;
+}
+.search-overlay.open{opacity:1;pointer-events:all}
+.search-overlay-bar{
+  display:flex;align-items:center;gap:12px;margin-bottom:18px;
+}
+.search-overlay-input{
+  flex:1;background:var(--surface2);
+  border:1px solid var(--border2);color:var(--text);
+  padding:13px 16px;border-radius:var(--r);
+  font-size:15px;outline:none;
+}
+.search-overlay-input::placeholder{color:var(--muted)}
+.search-results{overflow-y:auto;flex:1}
+.search-result-item{
+  padding:14px;border-radius:10px;cursor:pointer;
+  display:flex;align-items:center;gap:14px;
+  transition:background .15s;margin-bottom:4px;
+}
+.search-result-item:hover{background:var(--surface2)}
+.sri-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.sri-info{flex:1;min-width:0}
+.sri-title{font-weight:600;font-size:14px;margin-bottom:2px}
+.sri-sub{font-size:11px;color:var(--muted);font-family:'DM Mono',monospace}
+.search-no-results{text-align:center;padding:40px;color:var(--muted);font-size:13px}
+
+/* ════════════════════════════════════════════════
+   MOBILE BOTTOM NAV
+════════════════════════════════════════════════ */
+.mobile-nav{
+  display:none;position:fixed;bottom:0;left:0;right:0;
+  height:var(--bottom-nav);background:var(--surface);
+  border-top:1px solid var(--border);z-index:150;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.mobile-nav-inner{display:flex;align-items:stretch;height:100%}
+.mob-nav-item{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:3px;
+  cursor:pointer;color:var(--muted);
+  font-size:9px;font-weight:600;text-transform:uppercase;
+  letter-spacing:.4px;transition:color .15s;position:relative;
+}
+.mob-nav-item.active{color:var(--accent)}
+.mob-nav-item.active::before{
+  content:'';position:absolute;top:0;left:20%;right:20%;
+  height:2px;background:var(--accent);border-radius:0 0 2px 2px;
+}
+.mob-nav-icon{font-size:18px;line-height:1}
+
+/* ════════════════════════════════════════════════
+   DRAWER
+════════════════════════════════════════════════ */
+.drawer-bg{
+  position:fixed;inset:0;background:rgba(0,0,0,.6);
+  z-index:250;opacity:0;pointer-events:none;transition:opacity .25s;
+}
+.drawer-bg.open{opacity:1;pointer-events:all}
+.drawer{
+  position:fixed;top:0;left:0;bottom:0;width:270px;
+  background:var(--surface);border-right:1px solid var(--border);
+  z-index:260;transform:translateX(-100%);
+  transition:transform .3s cubic-bezier(.23,1,.32,1);
+  display:flex;flex-direction:column;overflow-y:auto;
+}
+.drawer.open{transform:translateX(0)}
+.drawer-logo{
+  padding:20px 20px 16px;border-bottom:1px solid var(--border);
+  margin-bottom:8px;font-family:'Bebas Neue',sans-serif;
+  font-size:26px;color:var(--accent);letter-spacing:3px;
+}
+.drawer .nav-item{padding:0}
+.drawer .nav-icon-wrap{min-width:52px}
+.drawer .nav-label{opacity:1}
+.drawer-footer{margin-top:auto;padding:16px;border-top:1px solid var(--border)}
+.user-card{
+  display:flex;align-items:center;gap:12px;padding:10px;
+  border-radius:10px;background:var(--surface2);border:1px solid var(--border);
+}
+.user-info .user-name{font-size:13px;font-weight:600}
+.user-info .user-role{font-size:11px;color:var(--muted)}
+
+/* ════════════════════════════════════════════════
+   FAB
+════════════════════════════════════════════════ */
+.fab{
+  display:none;position:fixed;
+  bottom:calc(var(--bottom-nav) + 16px);right:18px;
+  width:52px;height:52px;border-radius:16px;
+  background:var(--accent);color:#0a0a0f;border:none;
+  font-size:26px;font-weight:700;z-index:149;
+  box-shadow:0 8px 24px rgba(232,255,71,.4);
+  transition:all .2s;align-items:center;justify-content:center;
+}
+.fab:active{transform:scale(.93)}
+
+/* ════════════════════════════════════════════════
+   TOASTS
+════════════════════════════════════════════════ */
+#toasts{
+  position:fixed;bottom:24px;right:24px;
+  display:flex;flex-direction:column;gap:8px;
+  z-index:9997;pointer-events:none;
+  max-width:320px;width:calc(100% - 32px);
+}
+.toast{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:12px;padding:13px 16px;font-size:13px;
+  display:flex;align-items:center;gap:10px;
+  animation:tIn .35s cubic-bezier(.23,1,.32,1) both;
+  box-shadow:0 8px 32px rgba(0,0,0,.5);pointer-events:all;
+}
+.toast-icon{font-size:15px;flex-shrink:0}
+.toast-text{color:var(--text);flex:1;line-height:1.4}
+.toast-x{color:var(--muted);cursor:pointer;font-size:13px;flex-shrink:0;padding:2px}
+.toast-success{border-left:3px solid var(--green)}
+.toast-error{border-left:3px solid var(--red)}
+.toast-info{border-left:3px solid var(--blue)}
+.toast-warning{border-left:3px solid var(--orange)}
+@keyframes tIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+@keyframes tOut{to{opacity:0;transform:translateX(40px)}}
+
+/* ════════════════════════════════════════════════
+   EMPTY STATE
+════════════════════════════════════════════════ */
+.empty-state{text-align:center;padding:60px 20px;grid-column:1/-1}
+.empty-emoji{font-size:46px;margin-bottom:14px}
+.empty-title{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;color:var(--text);margin-bottom:8px}
+.empty-sub{font-size:13px;color:var(--muted);margin-bottom:20px}
+
+/* ════════════════════════════════════════════════
+   CALENDAR
+════════════════════════════════════════════════ */
+.cal-grid{
+  display:grid;grid-template-columns:repeat(7,1fr);
+  gap:1px;background:var(--border);
+  border-radius:var(--r);overflow:hidden;margin-bottom:20px;
+}
+.cal-head{
+  background:var(--surface2);padding:10px;text-align:center;
+  font-size:11px;font-family:'DM Mono',monospace;
+  color:var(--muted);text-transform:uppercase;letter-spacing:1px;
+}
+.cal-cell{
+  background:var(--surface);padding:8px;
+  min-height:78px;cursor:default;transition:background .15s;
+}
+.cal-cell:hover{background:var(--surface2)}
+.cal-cell.other{opacity:.4}
+.cal-cell.today{background:var(--accent-dim)}
+.cal-day{font-size:12px;font-weight:600;margin-bottom:4px}
+.cal-cell.today .cal-day{color:var(--accent)}
+.cal-ev{
+  font-size:9px;padding:1px 4px;border-radius:3px;
+  margin-bottom:2px;overflow:hidden;white-space:nowrap;
+  text-overflow:ellipsis;cursor:pointer;color:#0a0a0f;font-weight:600;
+}
+
+/* ════════════════════════════════════════════════
+   ANALYTICS
+════════════════════════════════════════════════ */
+.analytics-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:24px}
+.chart-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--rl);padding:20px;
+}
+.chart-title{
+  font-family:'Bebas Neue',sans-serif;font-size:15px;
+  letter-spacing:1.5px;margin-bottom:16px;color:var(--text2);
+}
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:130px}
+.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%}
+.bar-track{flex:1;width:100%;display:flex;align-items:flex-end}
+.bar{width:100%;border-radius:4px 4px 0 0;min-height:2px;transition:height 1s cubic-bezier(.77,0,.175,1)}
+.bar-lbl{font-size:9px;color:var(--muted);font-family:'DM Mono',monospace;text-align:center}
+.donut-wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.donut-legend{display:flex;flex-direction:column;gap:8px}
+.legend-item{display:flex;align-items:center;gap:8px;font-size:12px}
+.legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.legend-label{color:var(--text2)}
+.legend-val{color:var(--muted);font-family:'DM Mono',monospace;font-size:11px}
+
+/* ════════════════════════════════════════════════
+   ATTENDEES TABLE
+════════════════════════════════════════════════ */
+.table-wrap{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--rl);overflow:auto;
+}
+.att-table{width:100%;border-collapse:collapse;min-width:600px}
+.att-table th{
+  text-align:left;padding:10px 16px;
+  font-size:10px;font-family:'DM Mono',monospace;
+  text-transform:uppercase;letter-spacing:1px;
+  color:var(--muted);border-bottom:1px solid var(--border);
+  background:var(--surface2);white-space:nowrap;
+}
+.att-table td{padding:12px 16px;font-size:13px;border-bottom:1px solid var(--border)}
+.att-table tr:last-child td{border-bottom:none}
+.att-table tr:hover td{background:var(--surface2)}
+.at-av{
+  width:30px;height:30px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:11px;color:#0a0a0f;flex-shrink:0;
+}
+.at-name{font-weight:500;font-size:13px}
+.at-email{font-size:11px;color:var(--muted)}
+.s-pill{padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700;font-family:'DM Mono',monospace}
+.pill-confirmed{background:var(--green-dim);color:var(--green)}
+.pill-pending{background:var(--orange-dim);color:var(--orange)}
+.pill-cancelled{background:var(--red-dim);color:var(--red)}
+
+/* ════════════════════════════════════════════════
+   SETTINGS
+════════════════════════════════════════════════ */
+.settings-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.settings-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--rl);padding:20px;
+}
+.settings-card-title{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:1.5px;margin-bottom:16px;color:var(--text2)}
+.setting-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 0;border-bottom:1px solid var(--border);
+}
+.setting-row:last-child{border-bottom:none}
+.setting-label{font-size:13px;color:var(--text)}
+.setting-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.toggle{
+  width:40px;height:22px;border-radius:11px;border:none;
+  background:var(--surface3);position:relative;cursor:pointer;
+  transition:background .2s;flex-shrink:0;
+}
+.toggle.on{background:var(--accent)}
+.toggle::after{
+  content:'';position:absolute;top:3px;left:3px;
+  width:16px;height:16px;border-radius:50%;
+  background:#fff;transition:transform .2s;
+}
+.toggle.on::after{transform:translateX(18px)}
+
+/* ════════════════════════════════════════════════
+   RESPONSIVE — TABLET
+════════════════════════════════════════════════ */
+@media(max-width:1200px){
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .analytics-grid{grid-template-columns:1fr}
+}
+@media(max-width:900px){
+  .events-grid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+  .detail-panel{width:100%}
+}
+
+/* ════════════════════════════════════════════════
+   RESPONSIVE — MOBILE
+════════════════════════════════════════════════ */
+@media(max-width:640px){
+  .sidebar{display:none}
+  .mobile-nav{display:flex}
+  .fab{display:flex}
+  .main{margin-left:0;padding-bottom:var(--bottom-nav)}
+  .topbar{padding:0 14px;height:54px}
+  .menu-btn{display:flex}
+  .topbar-titles .title{font-size:18px}
+  .search-wrap,.notif-btn{display:none}
+  .mob-search-btn{
+    display:flex!important;width:32px;height:32px;
+    border-radius:8px;background:var(--surface2);
+    border:1px solid var(--border);color:var(--text2);
+    font-size:15px;align-items:center;justify-content:center;
+  }
+  .content{padding:14px}
+  .stats-row{gap:10px;margin-bottom:18px}
+  .stat-card{padding:14px}
+  .stat-value{font-size:36px}
+  .events-grid{grid-template-columns:1fr;gap:12px}
+  .event-card.list-view{flex-direction:column}
+  .event-card.list-view .event-banner{width:100%;min-height:90px}
+  .section-actions{width:100%;justify-content:space-between}
+  .filter-tabs{
+    overflow-x:auto;flex-wrap:nowrap;
+    -webkit-overflow-scrolling:touch;
+  }
+  .filter-tabs::-webkit-scrollbar{display:none}
+  #toasts{
+    bottom:calc(var(--bottom-nav) + 10px);
+    right:10px;left:10px;max-width:100%;
+  }
+  .form-row{grid-template-columns:1fr}
+  .detail-panel{width:100%}
+  .analytics-grid{grid-template-columns:1fr}
+  .settings-grid{grid-template-columns:1fr}
+}
+@media(max-width:380px){
+  .stats-row{grid-template-columns:1fr 1fr}
+  .stat-value{font-size:30px}
+}
+
+/* mobile search btn hidden by default on desktop */
+.mob-search-btn{display:none}
+/* ════ CURRENCY BUTTONS ════ */
+.currency-btn{
+  padding:6px 14px;border-radius:8px;font-size:12px;font-weight:700;
+  background:var(--surface3);border:1px solid var(--border);
+  color:var(--text2);cursor:pointer;transition:all .2s;
+  font-family:'DM Mono',monospace;letter-spacing:.5px;
+}
+.currency-btn:hover{border-color:var(--border2);color:var(--text)}
+.currency-btn.active{background:var(--accent-dim);border-color:var(--accent);color:var(--accent)}
+
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ══════════════════════════════════════════════
+     SIDEBAR (Desktop)
+══════════════════════════════════════════════ -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="sidebar-logo-icon">EV</div>
+    <div class="sidebar-logo-text">EVNTLY</div>
+  </div>
+  <div class="nav-item active" data-view="dashboard" onclick="gotoView('dashboard',this)">
+    <div class="nav-icon-wrap">⬡</div><span class="nav-label">Dashboard</span>
+  </div>
+  <div class="nav-item" data-view="events" onclick="gotoView('events',this)">
+    <div class="nav-icon-wrap">◷</div><span class="nav-label">Events</span>
+    <span class="nav-badge" id="evBadge">0</span>
+  </div>
+  <div class="nav-item" data-view="calendar" onclick="gotoView('calendar',this)">
+    <div class="nav-icon-wrap">▦</div><span class="nav-label">Calendar</span>
+  </div>
+  <div class="nav-item" data-view="attendees" onclick="gotoView('attendees',this)">
+    <div class="nav-icon-wrap">◉</div><span class="nav-label">Attendees</span>
+  </div>
+  <div class="nav-item" data-view="analytics" onclick="gotoView('analytics',this)">
+    <div class="nav-icon-wrap">▲</div><span class="nav-label">Analytics</span>
+  </div>
+  <div class="sidebar-footer">
+    <div class="nav-item" data-view="settings" onclick="gotoView('settings',this)">
+      <div class="nav-icon-wrap">⚙</div><span class="nav-label">Settings</span>
+    </div>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════════
+     MAIN
+══════════════════════════════════════════════ -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-btn btn-icon" onclick="openDrawer()">☰</button>
+      <div class="topbar-titles">
+        <div class="title" id="topTitle">DASHBOARD</div>
+        <div class="crumb">EVNTLY <span class="crumb-sep">›</span> <span id="topCrumb">Overview</span></div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button class="mob-search-btn" onclick="openMobSearch()">⌕</button>
+      <div class="search-wrap">
+        <span class="search-icon-el">⌕</span>
+        <input type="text" class="search-bar" id="searchBar" placeholder="Search events…" oninput="handleSearch()" autocomplete="off">
+      </div>
+      <button class="notif-btn" onclick="toast('No new notifications','info')">
+        🔔<span class="notif-dot"></span>
+      </button>
+      <div class="avatar" title="Admin User">AD</div>
+      <button class="btn btn-primary" onclick="openModal()">+ New Event</button>
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- ── DASHBOARD ── -->
+    <div class="view active" id="view-dashboard">
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-glow" style="background:var(--accent)"></div>
+          <div class="stat-label">Total Events</div>
+          <div class="stat-value" id="s-total" style="color:var(--accent)">0</div>
+          <div class="stat-delta delta-up">↑ All time</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-glow" style="background:var(--blue)"></div>
+          <div class="stat-label">Upcoming</div>
+          <div class="stat-value" id="s-upcoming" style="color:var(--blue)">0</div>
+          <div class="stat-delta delta-up">→ Scheduled</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-glow" style="background:var(--red)"></div>
+          <div class="stat-label">Live Now</div>
+          <div class="stat-value" id="s-live" style="color:var(--red)">0</div>
+          <div class="stat-delta delta-neutral">● Active</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-glow" style="background:var(--green)"></div>
+          <div class="stat-label">Total Attendees</div>
+          <div class="stat-value" id="s-att" style="color:var(--green)">0</div>
+          <div class="stat-delta delta-up">✦ Registered</div>
+        </div>
+      </div>
+      <div class="section-header">
+        <div class="section-title">RECENT EVENTS</div>
+        <button class="btn btn-ghost btn-sm" onclick="gotoView('events',null)">View All →</button>
+      </div>
+      <div class="events-grid" id="dashGrid"></div>
+    </div>
+
+    <!-- ── EVENTS ── -->
+    <div class="view" id="view-events">
+      <div class="section-header">
+        <div class="section-title">ALL EVENTS</div>
+        <div class="section-actions">
+          <div class="filter-tabs" id="filterTabs">
+            <button class="tab active" onclick="setFilter('all',this)">All</button>
+            <button class="tab" onclick="setFilter('upcoming',this)">Upcoming</button>
+            <button class="tab" onclick="setFilter('live',this)">Live</button>
+            <button class="tab" onclick="setFilter('past',this)">Past</button>
+            <button class="tab" onclick="setFilter('draft',this)">Draft</button>
+          </div>
+          <select class="sort-select" id="sortSel" onchange="renderEvents()">
+            <option value="newest">Newest</option>
+            <option value="oldest">Oldest</option>
+            <option value="name">Name A–Z</option>
+            <option value="capacity">Capacity ↓</option>
+          </select>
+          <div class="view-toggle">
+            <button class="vt-btn active" id="vgBtn" onclick="setLayoutView('grid')" title="Grid">⊞</button>
+            <button class="vt-btn" id="vlBtn" onclick="setLayoutView('list')" title="List">≡</button>
+          </div>
+        </div>
+      </div>
+      <div class="events-grid" id="eventsGrid"></div>
+    </div>
+
+    <!-- ── CALENDAR ── -->
+    <div class="view" id="view-calendar">
+      <div class="section-header">
+        <div class="section-title" id="calTitle">CALENDAR</div>
+        <div class="section-actions">
+          <button class="btn btn-ghost btn-sm" onclick="changeMonth(-1)">← Prev</button>
+          <button class="btn btn-ghost btn-sm" onclick="changeMonth(0)">Today</button>
+          <button class="btn btn-ghost btn-sm" onclick="changeMonth(1)">Next →</button>
+        </div>
+      </div>
+      <div id="calWrap"></div>
+    </div>
+
+    <!-- ── ATTENDEES ── -->
+    <div class="view" id="view-attendees">
+      <div class="section-header">
+        <div class="section-title">ATTENDEES</div>
+        <button class="btn btn-ghost btn-sm" onclick="toast('CSV export coming soon','info')">↓ Export CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table class="att-table">
+          <thead><tr>
+            <th>Attendee</th><th>Event</th>
+            <th>Ticket</th><th>Registered</th><th>Status</th>
+          </tr></thead>
+          <tbody id="attBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── ANALYTICS ── -->
+    <div class="view" id="view-analytics">
+      <div class="section-header"><div class="section-title">ANALYTICS</div></div>
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-glow" style="background:var(--accent)"></div>
+          <div class="stat-label">Avg Fill Rate</div>
+          <div class="stat-value" id="a-fill" style="color:var(--accent)">0%</div>
+          <div class="stat-delta delta-up">Across all events</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-glow" style="background:var(--purple)"></div>
+          <div class="stat-label">Est. Revenue</div>
+          <div class="stat-value" id="a-rev" style="color:var(--purple)">0K</div>
+          <div class="stat-delta delta-neutral">Based on ticket prices</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-glow" style="background:var(--blue)"></div>
+          <div class="stat-label">Total Capacity</div>
+          <div class="stat-value" id="a-cap" style="color:var(--blue)">0</div>
+          <div class="stat-delta delta-up">All events combined</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-glow" style="background:var(--orange)"></div>
+          <div class="stat-label">Draft Events</div>
+          <div class="stat-value" id="a-draft" style="color:var(--orange)">0</div>
+          <div class="stat-delta delta-neutral">Unpublished</div>
+        </div>
+      </div>
+      <div class="analytics-grid">
+        <div class="chart-card">
+          <div class="chart-title">ATTENDEES BY EVENT</div>
+          <div class="bar-chart" id="barChart"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">EVENTS BY CATEGORY</div>
+          <div class="donut-wrap">
+            <canvas id="donutCanvas" width="120" height="120" style="width:120px;height:120px;flex-shrink:0"></canvas>
+            <div class="donut-legend" id="donutLegend"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SETTINGS ── -->
+    <div class="view" id="view-settings">
+      <div class="section-header"><div class="section-title">SETTINGS</div></div>
+      <div class="settings-grid">
+        <div class="settings-card">
+          <div class="settings-card-title">NOTIFICATIONS</div>
+          <div class="setting-row">
+            <div><div class="setting-label">Email Reminders</div><div class="setting-sub">Get notified 24h before events</div></div>
+            <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-label">Capacity Alerts</div><div class="setting-sub">Alert when 90% full</div></div>
+            <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-label">New Registrations</div><div class="setting-sub">Notify on each signup</div></div>
+            <button class="toggle" onclick="this.classList.toggle('on')"></button>
+          </div>
+        </div>
+        <div class="settings-card">
+          <div class="settings-card-title">DISPLAY</div>
+          <div class="setting-row">
+            <div><div class="setting-label">Compact Cards</div><div class="setting-sub">Smaller event card size</div></div>
+            <button class="toggle" onclick="this.classList.toggle('on')"></button>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-label">Show Prices</div><div class="setting-sub">Display ticket prices on cards</div></div>
+            <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-label">Animate Cards</div><div class="setting-sub">Entry animations</div></div>
+            <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+          </div>
+          <div class="setting-row" style="flex-direction:column;align-items:flex-start;gap:10px">
+            <div>
+              <div class="setting-label">Currency</div>
+              <div class="setting-sub">Used across all price displays</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap" id="currencyBtns">
+              <button class="currency-btn" data-code="USD" onclick="setCurrency('USD')">$ USD</button>
+              <button class="currency-btn" data-code="GBP" onclick="setCurrency('GBP')">£ GBP</button>
+              <button class="currency-btn" data-code="EUR" onclick="setCurrency('EUR')">€ EUR</button>
+              <button class="currency-btn" data-code="JPY" onclick="setCurrency('JPY')">¥ JPY</button>
+              <button class="currency-btn" data-code="KES" onclick="setCurrency('KES')">K KES</button>
+              <button class="currency-btn" data-code="NGN" onclick="setCurrency('NGN')">₦ NGN</button>
+              <button class="currency-btn" data-code="ZAR" onclick="setCurrency('ZAR')">R ZAR</button>
+            </div>
+          </div>
+        </div>
+        <div class="settings-card">
+          <div class="settings-card-title">DATA</div>
+          <div class="setting-row">
+            <div><div class="setting-label">Auto-save</div><div class="setting-sub">Save changes instantly</div></div>
+            <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+          </div>
+          <div class="setting-row" style="padding-top:14px">
+            <button class="btn btn-ghost btn-sm" onclick="resetData()">Reset to Demo Data</button>
+            <button class="btn btn-danger btn-sm" onclick="clearAllData()">Clear All Data</button>
+          </div>
+        </div>
+        <div class="settings-card">
+          <div class="settings-card-title">ABOUT</div>
+          <div class="setting-row">
+            <div><div class="setting-label">Version</div></div>
+            <span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--muted)">1.0.0</span>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-label">Events Stored</div></div>
+            <span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--muted)" id="settingsCount">0</span>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-label">Storage Used</div></div>
+            <span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--muted)" id="storageUsed">0 KB</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ══════════════════════════════════════════════
+     FAB (Mobile)
+══════════════════════════════════════════════ -->
+<button class="fab" onclick="openModal()">+</button>
+
+<!-- ══════════════════════════════════════════════
+     MOBILE BOTTOM NAV
+══════════════════════════════════════════════ -->
+<nav class="mobile-nav">
+  <div class="mobile-nav-inner">
+    <div class="mob-nav-item active" data-view="dashboard" onclick="gotoView('dashboard',this)">
+      <div class="mob-nav-icon">⬡</div><span>Home</span>
+    </div>
+    <div class="mob-nav-item" data-view="events" onclick="gotoView('events',this)">
+      <div class="mob-nav-icon">◷</div><span>Events</span>
+    </div>
+    <div class="mob-nav-item" data-view="calendar" onclick="gotoView('calendar',this)">
+      <div class="mob-nav-icon">▦</div><span>Calendar</span>
+    </div>
+    <div class="mob-nav-item" data-view="attendees" onclick="gotoView('attendees',this)">
+      <div class="mob-nav-icon">◉</div><span>People</span>
+    </div>
+    <div class="mob-nav-item" data-view="analytics" onclick="gotoView('analytics',this)">
+      <div class="mob-nav-icon">▲</div><span>Stats</span>
+    </div>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════════
+     DRAWER (Mobile)
+══════════════════════════════════════════════ -->
+<div class="drawer-bg" id="drawerBg" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-logo">EVNTLY</div>
+  <div class="nav-item active" data-view="dashboard" onclick="gotoView('dashboard',this);closeDrawer()">
+    <div class="nav-icon-wrap">⬡</div><span class="nav-label">Dashboard</span>
+  </div>
+  <div class="nav-item" data-view="events" onclick="gotoView('events',this);closeDrawer()">
+    <div class="nav-icon-wrap">◷</div><span class="nav-label">Events</span>
+  </div>
+  <div class="nav-item" data-view="calendar" onclick="gotoView('calendar',this);closeDrawer()">
+    <div class="nav-icon-wrap">▦</div><span class="nav-label">Calendar</span>
+  </div>
+  <div class="nav-item" data-view="attendees" onclick="gotoView('attendees',this);closeDrawer()">
+    <div class="nav-icon-wrap">◉</div><span class="nav-label">Attendees</span>
+  </div>
+  <div class="nav-item" data-view="analytics" onclick="gotoView('analytics',this);closeDrawer()">
+    <div class="nav-icon-wrap">▲</div><span class="nav-label">Analytics</span>
+  </div>
+  <div class="nav-item" data-view="settings" onclick="gotoView('settings',this);closeDrawer()">
+    <div class="nav-icon-wrap">⚙</div><span class="nav-label">Settings</span>
+  </div>
+  <div class="drawer-footer">
+    <div class="user-card">
+      <div class="avatar">AD</div>
+      <div class="user-info">
+        <div class="user-name">Admin User</div>
+        <div class="user-role">Event Manager</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     DETAIL SIDE PANEL
+══════════════════════════════════════════════ -->
+<div class="detail-overlay" id="detailOverlay" onclick="closeDetailOnBg(event)">
+  <div class="detail-panel">
+    <div class="detail-banner">
+      <div class="detail-banner-bg" id="detailBg"></div>
+      <div class="detail-banner-content">
+        <div class="detail-top-row">
+          <span class="detail-cat-badge" id="detailCat">–</span>
+          <button class="detail-close" onclick="closeDetail()">✕</button>
+        </div>
+        <div class="detail-title" id="detailTitle">–</div>
+      </div>
+    </div>
+    <div class="detail-body">
+      <div class="detail-section">
+        <div class="detail-section-label">EVENT DETAILS</div>
+        <div class="detail-info-grid" id="detailGrid"></div>
+      </div>
+      <div class="detail-cap-box">
+        <div class="detail-cap-row">
+          <span style="font-size:11px;font-family:'DM Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:1px">Capacity</span>
+          <span style="font-size:12px;font-family:'DM Mono',monospace;color:var(--text2)" id="detailCapTxt">–</span>
+        </div>
+        <div class="detail-cap-bar"><div class="detail-cap-fill" id="detailCapFill"></div></div>
+        <div class="detail-cap-sub" id="detailCapSub">–</div>
+      </div>
+      <div class="detail-section" id="detailDescSection" style="display:none">
+        <div class="detail-section-label">DESCRIPTION</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.7" id="detailDescTxt"></div>
+      </div>
+    </div>
+    <div class="detail-footer">
+      <button class="btn btn-primary" style="flex:1" id="detailEditBtn">✎ Edit Event</button>
+      <button class="btn btn-danger btn-sm" id="detailDelBtn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     CREATE / EDIT MODAL
+══════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeMOBg(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">CREATE EVENT</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row full">
+        <div class="form-group" id="fg-title">
+          <label class="form-label">Event Title <span class="req">*</span></label>
+          <input class="form-input" id="f-title" placeholder="e.g. Annual Tech Summit 2026" maxlength="80">
+          <div class="form-err-msg">Title is required</div>
+        </div>
+      </div>
+      <div class="form-row full">
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea class="form-input" id="f-desc" placeholder="What's this event about?" rows="2"></textarea>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group" id="fg-date">
+          <label class="form-label">Date <span class="req">*</span></label>
+          <input type="date" class="form-input" id="f-date">
+          <div class="form-err-msg">Date is required</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Time</label>
+          <input type="time" class="form-input" id="f-time" value="09:00">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Location</label>
+          <input class="form-input" id="f-location" placeholder="e.g. Madison Square Garden">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Capacity</label>
+          <input type="number" class="form-input" id="f-capacity" placeholder="500" min="1">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <select class="form-input" id="f-category">
+            <option>Conference</option><option>Workshop</option><option>Concert</option>
+            <option>Festival</option><option>Networking</option><option>Sports</option>
+            <option>Exhibition</option><option>Webinar</option><option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select class="form-input" id="f-status">
+            <option value="upcoming">Upcoming</option>
+            <option value="live">Live</option>
+            <option value="draft">Draft</option>
+            <option value="past">Past</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Registered Attendees</label>
+          <input type="number" class="form-input" id="f-attendees" placeholder="0" min="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Ticket Price (K)</label>
+          <input type="number" class="form-input" id="f-price" placeholder="0.00" min="0" step="0.01">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Banner Color</label>
+        <div class="color-row" id="colorRow"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" id="saveBtn" onclick="saveEvent()">Create Event</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     CONFIRM DIALOG
+══════════════════════════════════════════════ -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <div class="confirm-icon">🗑</div>
+    <div class="confirm-title">DELETE EVENT?</div>
+    <div class="confirm-msg" id="confirmMsg">This cannot be undone.</div>
+    <div class="confirm-btns">
+      <button class="btn btn-ghost" onclick="closeConfirm()">Cancel</button>
+      <button class="btn btn-danger" id="confirmOk">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     MOBILE SEARCH OVERLAY
+══════════════════════════════════════════════ -->
+<div class="search-overlay" id="searchOverlay">
+  <div class="search-overlay-bar">
+    <input class="search-overlay-input" id="mobSrchInput" placeholder="Search events, locations…"
+      oninput="mobSearch()" autocomplete="off">
+    <button class="btn btn-ghost btn-sm" onclick="closeMobSearch()">Done</button>
+  </div>
+  <div class="search-results" id="srchResults"></div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TOASTS
+══════════════════════════════════════════════ -->
+<div id="toasts"></div>
+
+<!-- ══════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════ -->
+<script>
+'use strict';
+
+// ─── PALETTE ──────────────────────────────────────────────────────────────
+const COLORS = [
+  { g:'linear-gradient(135deg,#e8ff47,#a8c400)', a:'#e8ff47' },
+  { g:'linear-gradient(135deg,#ff4f6d,#c0003b)', a:'#ff4f6d' },
+  { g:'linear-gradient(135deg,#47c8ff,#0080b3)', a:'#47c8ff' },
+  { g:'linear-gradient(135deg,#b847ff,#6200c0)', a:'#b847ff' },
+  { g:'linear-gradient(135deg,#47ffb2,#00a06e)', a:'#47ffb2' },
+  { g:'linear-gradient(135deg,#ff8c47,#c04500)', a:'#ff8c47' },
+  { g:'linear-gradient(135deg,#ff47c8,#a0006e)', a:'#ff47c8' },
+  { g:'linear-gradient(135deg,#c8ff47,#5a9400)', a:'#c8ff47' },
+];
+const DOT_COLORS = ['#e8ff47','#ff4f6d','#47c8ff','#b847ff','#47ffb2','#ff8c47'];
+const CHART_PAL  = ['#e8ff47','#ff4f6d','#47c8ff','#b847ff','#47ffb2','#ff8c47','#ff47c8','#c8ff47'];
+const NAMES = ['Alex Morgan','Sam Chen','Jordan Lee','Taylor Kim','Riley Park','Casey Wu','Morgan Davis','Quinn Rivera','Drew Patel','Avery Nguyen'];
+const STATUSES = ['confirmed','confirmed','pending','confirmed','cancelled'];
+const MONTHS_LONG = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAYS_SHORT  = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const VIEW_META = {
+  dashboard:  { title:'DASHBOARD',  crumb:'Overview'     },
+  events:     { title:'EVENTS',     crumb:'All Events'   },
+  calendar:   { title:'CALENDAR',   crumb:'Monthly View' },
+  attendees:  { title:'ATTENDEES',  crumb:'Guest List'   },
+  analytics:  { title:'ANALYTICS',  crumb:'Reports'      },
+  settings:   { title:'SETTINGS',   crumb:'Preferences'  },
+};
+
+// ─── STATE ────────────────────────────────────────────────────────────────
+let events = [], editingId = null, selColor = COLORS[0];
+let currentFilter = 'all', layoutView = 'grid', currentView = 'dashboard';
+let calYear = new Date().getFullYear(), calMonth = new Date().getMonth();
+let confirmCb = null;
+let currency = { symbol: '$', position: 'before', code: 'USD' };
+
+// ─── SEED DATA ────────────────────────────────────────────────────────────
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,6) }
+
+const SEED = [
+  { id:uid(), title:'Web Summit 2026', desc:'The world\'s largest technology conference, gathering 70,000+ founders, CEOs, and investors from 160+ countries.', date:'2026-04-15', time:'09:00', location:'Lisbon, Portugal', category:'Conference', status:'upcoming', capacity:1200, attendees:870, price:299, color:COLORS[0], fav:false, createdAt:Date.now()-86400000*5 },
+  { id:uid(), title:'Neon Nights Festival', desc:'A multi-stage electronic music festival featuring the world\'s top DJs across four purpose-built stages.', date:'2026-03-22', time:'20:00', location:'Brooklyn, NY', category:'Festival', status:'live', capacity:3000, attendees:2890, price:89, color:COLORS[1], fav:true, createdAt:Date.now()-86400000*10 },
+  { id:uid(), title:'Design Systems Workshop', desc:'An intensive hands-on workshop for product designers and front-end engineers building scalable design systems.', date:'2026-05-08', time:'10:00', location:'Online', category:'Workshop', status:'upcoming', capacity:200, attendees:112, price:49, color:COLORS[2], fav:false, createdAt:Date.now()-86400000*2 },
+  { id:uid(), title:'Startup Pitch Night', desc:'10 early-stage startups compete for $100K in seed funding in front of top Bay Area venture capitalists.', date:'2026-02-28', time:'18:30', location:'San Francisco, CA', category:'Networking', status:'past', capacity:150, attendees:148, price:0, color:COLORS[3], fav:false, createdAt:Date.now()-86400000*20 },
+  { id:uid(), title:'AI Horizons Expo', desc:'Exploring the frontier of artificial intelligence with live demos, expert panels, and hands-on workshops.', date:'2026-06-20', time:'09:00', location:'Tokyo, Japan', category:'Exhibition', status:'draft', capacity:800, attendees:0, price:0, color:COLORS[4], fav:false, createdAt:Date.now()-86400000*1 },
+  { id:uid(), title:'Electro Beats Live', desc:'Stadium-scale electronic music experience — one night only. Four stages, twelve artists, zero limits.', date:'2026-07-04', time:'21:00', location:'Berlin, Germany', category:'Concert', status:'upcoming', capacity:5000, attendees:3200, price:75, color:COLORS[5], fav:true, createdAt:Date.now()-86400000*7 },
+];
+
+// ─── INIT ─────────────────────────────────────────────────────────────────
+function init(){
+  try { const s = localStorage.getItem('evntly5'); events = s ? JSON.parse(s) : [...SEED]; }
+  catch { events = [...SEED]; }
+  try { const c = localStorage.getItem('evntly_currency'); if(c) currency = JSON.parse(c); } catch{}
+  buildSwatches();
+  loadCurrencyUI();
+  renderAll();
+  checkMobile();
+  window.addEventListener('resize', checkMobile);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeModal(); closeDetail(); closeConfirm(); closeMobSearch(); }
+  });
+}
+
+function persist(){
+  try {
+    localStorage.setItem('evntly5', JSON.stringify(events));
+    updateStorageInfo();
+  } catch(e) { toast('Storage full — consider clearing old events','warning'); }
+}
+
+// ─── CURRENCY ─────────────────────────────────────────────────────────────
+const CURRENCIES = [
+  { code:'USD', symbol:'$',  position:'before', label:'USD — US Dollar ($)'      },
+  { code:'GBP', symbol:'£',  position:'before', label:'GBP — British Pound (£)'  },
+  { code:'EUR', symbol:'€',  position:'before', label:'EUR — Euro (€)'           },
+  { code:'JPY', symbol:'¥',  position:'before', label:'JPY — Japanese Yen (¥)'   },
+  { code:'KES', symbol:'K',  position:'after',  label:'KES — Kenyan Shilling (K)' },
+  { code:'NGN', symbol:'₦',  position:'before', label:'NGN — Nigerian Naira (₦)' },
+  { code:'ZAR', symbol:'R',  position:'before', label:'ZAR — South African Rand (R)'},
+];
+
+function fmtPrice(amount){
+  if(!amount || amount <= 0) return 'Free';
+  return currency.position === 'before'
+    ? currency.symbol + amount.toLocaleString()
+    : amount.toLocaleString() + currency.symbol;
+}
+
+function setCurrency(code){
+  const c = CURRENCIES.find(x => x.code === code);
+  if(!c) return;
+  currency = c;
+  try { localStorage.setItem('evntly_currency', JSON.stringify(currency)); } catch{}
+  renderAll();
+  loadCurrencyUI();
+  toast('Currency updated to ' + c.label.split('—')[1].trim(), 'success');
+}
+
+function loadCurrencyUI(){
+  document.querySelectorAll('.currency-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.code === currency.code);
+  });
+}
+
+function renderAll(){
+  updateStats();
+  renderDashboard();
+  renderEvents();
+  renderCalendar();
+  renderAttendees();
+  renderAnalytics();
+  updateBadge();
+  updateStorageInfo();
+}
+
+function checkMobile(){
+  const m = window.innerWidth <= 640;
+  document.getElementById('menuBtn') && (document.querySelector('.menu-btn').style.display = m ? 'flex' : 'none');
+}
+
+// ─── SETTINGS HELPERS ─────────────────────────────────────────────────────
+function updateStorageInfo(){
+  const sc = document.getElementById('settingsCount');
+  const su = document.getElementById('storageUsed');
+  if(sc) sc.textContent = events.length;
+  if(su){
+    try {
+      const kb = (JSON.stringify(events).length / 1024).toFixed(1);
+      su.textContent = kb + ' KB';
+    } catch { su.textContent = '–'; }
+  }
+}
+function resetData(){
+  events = [...SEED]; persist(); renderAll(); toast('Reset to demo data','info');
+}
+function clearAllData(){
+  events = []; persist(); renderAll(); toast('All events cleared','info');
+}
+
+// ─── STATS ────────────────────────────────────────────────────────────────
+function updateStats(){
+  const total    = events.length;
+  const upcoming = events.filter(e => e.status === 'upcoming').length;
+  const live     = events.filter(e => e.status === 'live').length;
+  const att      = events.reduce((s,e) => s + (parseInt(e.attendees)||0), 0);
+  const cap      = events.reduce((s,e) => s + (parseInt(e.capacity)||0), 0);
+  const filled   = events.filter(e => e.capacity > 0);
+  const avgFill  = filled.length ? Math.round(filled.reduce((s,e) => s + (e.attendees/e.capacity)*100, 0) / filled.length) : 0;
+  const rev      = events.reduce((s,e) => s + (e.attendees||0)*(e.price||0), 0);
+  const draft    = events.filter(e => e.status === 'draft').length;
+
+  $('s-total',    total);
+  $('s-upcoming', upcoming);
+  $('s-live',     live);
+  $('s-att',      fmt(att));
+  $('a-fill',     avgFill + '%');
+  $('a-rev', fmtPrice(rev));
+  $('a-cap',      fmt(cap));
+  $('a-draft',    draft);
+}
+function $(id, v){ const el = document.getElementById(id); if(el) el.textContent = v; }
+function fmt(n){ return n >= 1000 ? (n/1000).toFixed(1)+'K' : n+'K'; }
+function updateBadge(){ $('evBadge', events.length); }
+
+// ─── NAVIGATION ───────────────────────────────────────────────────────────
+function gotoView(view, el){
+  currentView = view;
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  const vEl = document.getElementById('view-'+view);
+  if(vEl) vEl.classList.add('active');
+
+  // update sidebar + drawer nav items
+  document.querySelectorAll('[data-view]').forEach(n => {
+    n.classList.toggle('active', n.dataset.view === view);
+  });
+  // update mobile bottom nav
+  document.querySelectorAll('.mob-nav-item').forEach(n => {
+    n.classList.toggle('active', n.dataset.view === view);
+  });
+
+  const meta = VIEW_META[view] || { title: view.toUpperCase(), crumb: view };
+  $('topTitle',  meta.title);
+  $('topCrumb',  meta.crumb);
+
+  if(view === 'calendar')  renderCalendar();
+  if(view === 'analytics') renderAnalytics();
+  if(view === 'attendees') renderAttendees();
+
+  window.scrollTo(0, 0);
+}
+
+// ─── DASHBOARD ────────────────────────────────────────────────────────────
+function renderDashboard(){
+  const recent = [...events].sort((a,b) => b.createdAt - a.createdAt).slice(0,4);
+  const g = document.getElementById('dashGrid'); if(!g) return;
+  g.innerHTML = recent.length
+    ? recent.map((e,i) => cardHTML(e,i,'grid')).join('')
+    : emptyHTML('No events yet','Create your first event to get started');
+}
+
+// ─── EVENTS ───────────────────────────────────────────────────────────────
+function getFiltered(){
+  const q = (document.getElementById('searchBar')||{}).value || '';
+  const ql = q.toLowerCase();
+  let list = events.filter(e => {
+    const mf = currentFilter === 'all' || e.status === currentFilter;
+    const ms = !ql ||
+      e.title.toLowerCase().includes(ql) ||
+      e.location.toLowerCase().includes(ql) ||
+      e.category.toLowerCase().includes(ql);
+    return mf && ms;
+  });
+  const sort = (document.getElementById('sortSel')||{}).value || 'newest';
+  if(sort === 'newest')   list.sort((a,b) => b.createdAt - a.createdAt);
+  if(sort === 'oldest')   list.sort((a,b) => a.createdAt - b.createdAt);
+  if(sort === 'name')     list.sort((a,b) => a.title.localeCompare(b.title));
+  if(sort === 'capacity') list.sort((a,b) => b.capacity - a.capacity);
+  return list;
+}
+
+function renderEvents(){
+  const list = getFiltered();
+  const g = document.getElementById('eventsGrid'); if(!g) return;
+  g.className = 'events-grid' + (layoutView === 'list' ? ' list-view' : '');
+  g.innerHTML = list.length
+    ? list.map((e,i) => cardHTML(e,i,layoutView)).join('')
+    : emptyHTML('No events found','Try a different filter or create a new event');
+}
+
+function setFilter(f, btn){
+  currentFilter = f;
+  document.querySelectorAll('#filterTabs .tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderEvents();
+}
+
+function setLayoutView(v){
+  layoutView = v;
+  document.getElementById('vgBtn').classList.toggle('active', v === 'grid');
+  document.getElementById('vlBtn').classList.toggle('active', v === 'list');
+  renderEvents();
+}
+
+function handleSearch(){ renderEvents(); }
+
+// ─── CARD HTML ────────────────────────────────────────────────────────────
+function cardHTML(e, i, view='grid'){
+  const pct  = e.capacity > 0 ? Math.min(100, Math.round(e.attendees/e.capacity*100)) : 0;
+  const fc   = pct > 85 ? 'var(--red)' : pct > 55 ? 'var(--accent)' : 'var(--blue)';
+  const nd   = Math.min(4, Math.max(0, Math.ceil(pct/25)));
+  const dots = Array.from({length:nd}, (_,k) =>
+    `<div class="pile-dot" style="background:${DOT_COLORS[k%6]}">${String.fromCharCode(65+k)}</div>`
+  ).join('');
+  const isLv = view === 'list';
+  const badge = e.status === 'live'
+    ? '<span class="live-pulse"></span> LIVE'
+    : e.status.toUpperCase();
+  return `
+  <div class="event-card${isLv?' list-view':''}" style="animation-delay:${i*.05}s" onclick="openDetail('${e.id}')">
+    <div class="event-banner">
+      <div class="event-banner-bg" style="background:${e.color.g}"></div>
+      <span class="event-badge badge-${e.status}">${badge}</span>
+      <button class="fav-btn${e.fav?' on':''}" onclick="toggleFav(event,'${e.id}')" title="Favourite">★</button>
+    </div>
+    <div class="event-body">
+      <div class="event-category">${e.category}</div>
+      <div class="event-title">${e.title}</div>
+      <div class="event-meta">
+        <div class="event-meta-item"><span class="meta-icon">◷</span>${fmtDate(e.date)} · ${e.time||'--'}</div>
+        <div class="event-meta-item"><span class="meta-icon">◎</span>${e.location||'TBD'}</div>
+        ${e.price>0?`<div class="event-meta-item"><span class="meta-icon">${currency.symbol}</span>${fmtPrice(e.price)} / ticket</div>`:''}
+      </div>
+      <div class="cap-wrap">
+        <div class="cap-header"><span>CAPACITY</span><span>${e.attendees}/${e.capacity} · ${pct}%</span></div>
+        <div class="cap-bar"><div class="cap-fill" style="width:${pct}%;background:${fc}"></div></div>
+      </div>
+      <div class="event-footer">
+        <div class="pile">
+          ${dots}
+          <span class="pile-count" style="margin-left:${nd?nd*17+6:0}px">${Number(e.attendees).toLocaleString()} going</span>
+        </div>
+        <div class="card-menu" onclick="event.stopPropagation()">
+          <button class="btn-icon btn" onclick="openEdit('${e.id}')" title="Edit">✎</button>
+          <button class="btn-icon btn" onclick="confirmDelete('${e.id}')" title="Delete" style="color:var(--red)">✕</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function fmtDate(d){
+  if(!d) return 'TBD';
+  return new Date(d+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+}
+
+function emptyHTML(title, sub){
+  return `<div class="empty-state">
+    <div class="empty-emoji">◈</div>
+    <div class="empty-title">${title}</div>
+    <div class="empty-sub">${sub}</div>
+    <button class="btn btn-primary" onclick="openModal()">+ Create Event</button>
+  </div>`;
+}
+
+// ─── DETAIL PANEL ─────────────────────────────────────────────────────────
+function openDetail(id){
+  const e = events.find(x => x.id === id); if(!e) return;
+  document.getElementById('detailBg').style.background    = e.color.g;
+  document.getElementById('detailTitle').textContent      = e.title;
+  document.getElementById('detailCat').textContent        = e.category;
+  const pct = e.capacity > 0 ? Math.min(100, Math.round(e.attendees/e.capacity*100)) : 0;
+  const fc  = pct > 85 ? 'var(--red)' : pct > 55 ? 'var(--accent)' : 'var(--blue)';
+  document.getElementById('detailCapTxt').textContent  = `${e.attendees.toLocaleString()} / ${e.capacity.toLocaleString()}`;
+  document.getElementById('detailCapFill').style.cssText = `width:${pct}%;background:${fc}`;
+  document.getElementById('detailCapSub').textContent  = `${pct}% filled · ${(e.capacity-e.attendees).toLocaleString()} seats remaining`;
+  document.getElementById('detailGrid').innerHTML = [
+    ['Date',     fmtDate(e.date)],
+    ['Time',     e.time || 'TBD'],
+    ['Location', e.location || 'TBD'],
+    ['Status',   e.status.charAt(0).toUpperCase()+e.status.slice(1)],
+    ...(e.price > 0 ? [['Ticket Price', fmtPrice(e.price)], ['Est. Revenue', fmtPrice(e.attendees*e.price)]] : []),
+  ].map(([l,v]) => `
+    <div class="detail-info-item">
+      <div class="detail-info-label">${l}</div>
+      <div class="detail-info-value">${v}</div>
+    </div>`).join('');
+  const ds = document.getElementById('detailDescSection');
+  const dt = document.getElementById('detailDescTxt');
+  if(e.desc){ ds.style.display='block'; dt.textContent=e.desc; }
+  else { ds.style.display='none'; }
+  document.getElementById('detailEditBtn').onclick = () => { closeDetail(); openEdit(e.id); };
+  document.getElementById('detailDelBtn').onclick  = () => { closeDetail(); confirmDelete(e.id); };
+  document.getElementById('detailOverlay').classList.add('open');
+}
+function closeDetail(){ document.getElementById('detailOverlay').classList.remove('open'); }
+function closeDetailOnBg(e){ if(e.target === document.getElementById('detailOverlay')) closeDetail(); }
+
+// ─── MODAL ────────────────────────────────────────────────────────────────
+function openModal(){
+  editingId = null;
+  $('modalTitle','CREATE EVENT'); $('saveBtn','Create Event');
+  clearForm();
+  document.getElementById('modalOverlay').classList.add('open');
+  setTimeout(() => document.getElementById('f-title').focus(), 200);
+}
+
+function openEdit(id){
+  const e = events.find(x => x.id === id); if(!e) return;
+  editingId = id;
+  $('modalTitle','EDIT EVENT'); $('saveBtn','Save Changes');
+  document.getElementById('f-title').value     = e.title;
+  document.getElementById('f-desc').value      = e.desc || '';
+  document.getElementById('f-date').value      = e.date;
+  document.getElementById('f-time').value      = e.time;
+  document.getElementById('f-location').value  = e.location;
+  document.getElementById('f-capacity').value  = e.capacity;
+  document.getElementById('f-attendees').value = e.attendees;
+  document.getElementById('f-price').value     = e.price || 0;
+  document.getElementById('f-category').value  = e.category;
+  document.getElementById('f-status').value    = e.status;
+  selColor = e.color;
+  const cidx = COLORS.indexOf(e.color);
+  document.querySelectorAll('.c-swatch').forEach((s,i) => s.classList.toggle('sel', i === cidx));
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('open');
+  clearErrors();
+}
+function closeMOBg(e){ if(e.target === document.getElementById('modalOverlay')) closeModal(); }
+
+function clearForm(){
+  ['f-title','f-desc','f-location','f-capacity','f-attendees','f-price'].forEach(id => {
+    const el = document.getElementById(id); if(el) el.value = '';
+  });
+  document.getElementById('f-date').value     = '';
+  document.getElementById('f-time').value     = '09:00';
+  document.getElementById('f-category').value = 'Conference';
+  document.getElementById('f-status').value   = 'upcoming';
+  selColor = COLORS[0];
+  document.querySelectorAll('.c-swatch').forEach((s,i) => s.classList.toggle('sel', i===0));
+  clearErrors();
+}
+
+function clearErrors(){
+  document.querySelectorAll('.show-err').forEach(g => g.classList.remove('show-err'));
+}
+
+function saveEvent(){
+  clearErrors();
+  const title = document.getElementById('f-title').value.trim();
+  const date  = document.getElementById('f-date').value;
+  let ok = true;
+  if(!title){ document.getElementById('fg-title').classList.add('show-err'); ok=false; }
+  if(!date) { document.getElementById('fg-date').classList.add('show-err'); ok=false; }
+  if(!ok){ toast('Please fill in required fields','error'); return; }
+
+  const cap = parseInt(document.getElementById('f-capacity').value) || 100;
+  const att = Math.min(parseInt(document.getElementById('f-attendees').value)||0, cap);
+  const ev = {
+    id:        editingId || uid(),
+    title,
+    desc:      document.getElementById('f-desc').value.trim(),
+    date, time: document.getElementById('f-time').value,
+    location:  document.getElementById('f-location').value.trim() || 'TBD',
+    capacity:  cap, attendees: att,
+    price:     parseFloat(document.getElementById('f-price').value) || 0,
+    category:  document.getElementById('f-category').value,
+    status:    document.getElementById('f-status').value,
+    color:     selColor, fav: false,
+    createdAt: editingId
+      ? (events.find(x=>x.id===editingId)||{createdAt:Date.now()}).createdAt
+      : Date.now(),
+  };
+  if(editingId){
+    ev.fav = (events.find(x=>x.id===editingId)||{}).fav || false;
+    events = events.map(x => x.id === editingId ? ev : x);
+    toast(`"${title}" updated ✓`, 'success');
+  } else {
+    events.unshift(ev);
+    toast(`"${title}" created ✓`, 'success');
+  }
+  persist(); closeModal(); renderAll();
+}
+
+// ─── DELETE ───────────────────────────────────────────────────────────────
+function confirmDelete(id){
+  const e = events.find(x=>x.id===id); if(!e) return;
+  $('confirmMsg', `Delete "${e.title}"? This action cannot be undone.`);
+  confirmCb = () => {
+    events = events.filter(x => x.id !== id);
+    persist(); renderAll();
+    toast(`"${e.title}" deleted`, 'info');
+  };
+  document.getElementById('confirmOverlay').classList.add('open');
+  document.getElementById('confirmOk').onclick = () => { closeConfirm(); confirmCb && confirmCb(); };
+}
+function closeConfirm(){ document.getElementById('confirmOverlay').classList.remove('open'); }
+
+// ─── FAVOURITE ────────────────────────────────────────────────────────────
+function toggleFav(evt, id){
+  evt.stopPropagation();
+  const e = events.find(x=>x.id===id); if(!e) return;
+  e.fav = !e.fav;
+  persist(); renderAll();
+  toast(e.fav ? 'Added to favourites ★' : 'Removed from favourites', 'info');
+}
+
+// ─── CALENDAR ─────────────────────────────────────────────────────────────
+function changeMonth(dir){
+  if(dir === 0){ calYear = new Date().getFullYear(); calMonth = new Date().getMonth(); }
+  else {
+    calMonth += dir;
+    if(calMonth > 11){ calMonth=0; calYear++; }
+    else if(calMonth < 0){ calMonth=11; calYear--; }
+  }
+  renderCalendar();
+}
+
+function renderCalendar(){
+  const wrap = document.getElementById('calWrap'); if(!wrap) return;
+  $('calTitle', `${MONTHS_LONG[calMonth].toUpperCase()} ${calYear}`);
+  const first = new Date(calYear, calMonth, 1).getDay();
+  const days  = new Date(calYear, calMonth+1, 0).getDate();
+  const today = new Date();
+
+  let html = '<div class="cal-grid">';
+  DAYS_SHORT.forEach(d => html += `<div class="cal-head">${d}</div>`);
+
+  for(let i=0; i<first; i++){
+    const d = new Date(calYear, calMonth, -(first-i-1));
+    html += `<div class="cal-cell other"><div class="cal-day">${d.getDate()}</div></div>`;
+  }
+
+  for(let d=1; d<=days; d++){
+    const ds = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday = d===today.getDate() && calMonth===today.getMonth() && calYear===today.getFullYear();
+    const dayEvs  = events.filter(e => e.date === ds);
+    html += `<div class="cal-cell${isToday?' today':''}"><div class="cal-day">${d}</div>`;
+    dayEvs.slice(0,3).forEach(e => {
+      html += `<div class="cal-ev" style="background:${e.color.a}" onclick="openDetail('${e.id}')">${e.title}</div>`;
+    });
+    if(dayEvs.length > 3) html += `<div style="font-size:9px;color:var(--muted)">+${dayEvs.length-3} more</div>`;
+    html += '</div>';
+  }
+
+  const remain = (7 - ((first+days)%7)) % 7;
+  for(let i=1; i<=remain; i++)
+    html += `<div class="cal-cell other"><div class="cal-day">${i}</div></div>`;
+  html += '</div>';
+  wrap.innerHTML = html;
+}
+
+// ─── ATTENDEES ────────────────────────────────────────────────────────────
+function renderAttendees(){
+  const tbody = document.getElementById('attBody'); if(!tbody) return;
+  const rows = [];
+  events.forEach(ev => {
+    const n = Math.min(Math.max(0, ev.attendees), 5);
+    for(let i=0; i<n; i++){
+      const name = NAMES[(rows.length+i) % NAMES.length];
+      const st   = STATUSES[(rows.length+i) % STATUSES.length];
+      rows.push({ name, email: name.toLowerCase().replace(' ','.')+`@email.com`,
+        event: ev.title, ticket: fmtPrice(ev.price),
+        date: fmtDate(ev.date), status: st, color: ev.color.a });
+    }
+  });
+  if(!rows.length){
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:40px;color:var(--muted)">No attendees yet</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.slice(0,40).map(r => `
+    <tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="at-av" style="background:${r.color}">${r.name.split(' ').map(n=>n[0]).join('')}</div>
+          <div><div class="at-name">${r.name}</div><div class="at-email">${r.email}</div></div>
+        </div>
+      </td>
+      <td>${r.event}</td>
+      <td><span style="font-family:'DM Mono',monospace;font-size:12px">${r.ticket}</span></td>
+      <td><span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted)">${r.date}</span></td>
+      <td><span class="s-pill pill-${r.status}">${r.status}</span></td>
+    </tr>`).join('');
+}
+
+// ─── ANALYTICS ────────────────────────────────────────────────────────────
+function renderAnalytics(){
+  // Bar chart
+  const bc = document.getElementById('barChart'); if(!bc) return;
+  const sorted = [...events].sort((a,b)=>b.attendees-a.attendees).slice(0,7);
+  const max = Math.max(...sorted.map(e=>e.attendees), 1);
+  bc.innerHTML = sorted.map(e => `
+    <div class="bar-wrap">
+      <div class="bar-track">
+        <div class="bar" style="height:${Math.round(e.attendees/max*100)}%;background:${e.color.g}"></div>
+      </div>
+      <div class="bar-lbl">${e.title.slice(0,7)}</div>
+    </div>`).join('');
+
+  // Donut chart
+  const canvas = document.getElementById('donutCanvas'); if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const catMap = {};
+  events.forEach(e => { catMap[e.category] = (catMap[e.category]||0)+1; });
+  const cats  = Object.entries(catMap);
+  const total = cats.reduce((s,[,v])=>s+v,0) || 1;
+  ctx.clearRect(0,0,120,120);
+  let startAngle = -Math.PI/2;
+  cats.forEach(([,count],i) => {
+    const slice = (count/total)*Math.PI*2;
+    ctx.beginPath(); ctx.moveTo(60,60);
+    ctx.arc(60,60,54,startAngle,startAngle+slice);
+    ctx.closePath();
+    ctx.fillStyle = CHART_PAL[i%CHART_PAL.length]; ctx.fill();
+    startAngle += slice;
+  });
+  // Hole
+  ctx.beginPath(); ctx.arc(60,60,32,0,Math.PI*2);
+  ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim()||'#111118';
+  ctx.fill();
+  // Center text
+  ctx.font = 'bold 18px Bebas Neue, sans-serif';
+  ctx.fillStyle = '#f0f0f5'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText(total, 60, 60);
+
+  const leg = document.getElementById('donutLegend'); if(!leg) return;
+  leg.innerHTML = cats.map(([cat,count],i) => `
+    <div class="legend-item">
+      <div class="legend-dot" style="background:${CHART_PAL[i%CHART_PAL.length]}"></div>
+      <span class="legend-label">${cat}</span>
+      <span class="legend-val">${count}</span>
+    </div>`).join('');
+}
+
+// ─── SEARCH (Mobile) ──────────────────────────────────────────────────────
+function openMobSearch(){
+  document.getElementById('searchOverlay').classList.add('open');
+  setTimeout(()=>document.getElementById('mobSrchInput').focus(),100);
+}
+function closeMobSearch(){ document.getElementById('searchOverlay').classList.remove('open'); }
+function mobSearch(){
+  const q   = document.getElementById('mobSrchInput').value.toLowerCase();
+  const res = document.getElementById('srchResults');
+  if(!q){ res.innerHTML='<div class="search-no-results">Start typing to search…</div>'; return; }
+  const matches = events.filter(e =>
+    e.title.toLowerCase().includes(q) ||
+    e.location.toLowerCase().includes(q) ||
+    e.category.toLowerCase().includes(q)
+  );
+  if(!matches.length){ res.innerHTML='<div class="search-no-results">No results found</div>'; return; }
+  res.innerHTML = matches.map(e => `
+    <div class="search-result-item" onclick="closeMobSearch();openDetail('${e.id}')">
+      <div class="sri-dot" style="background:${e.color.a}"></div>
+      <div class="sri-info">
+        <div class="sri-title">${e.title}</div>
+        <div class="sri-sub">${e.category} · ${e.location} · ${fmtDate(e.date)}</div>
+      </div>
+      <span class="event-badge badge-${e.status}">${e.status.toUpperCase()}</span>
+    </div>`).join('');
+}
+
+// ─── DRAWER ───────────────────────────────────────────────────────────────
+function openDrawer(){
+  document.getElementById('drawerBg').classList.add('open');
+  document.getElementById('drawer').classList.add('open');
+}
+function closeDrawer(){
+  document.getElementById('drawerBg').classList.remove('open');
+  document.getElementById('drawer').classList.remove('open');
+}
+
+// ─── COLOR SWATCHES ───────────────────────────────────────────────────────
+function buildSwatches(){
+  const row = document.getElementById('colorRow'); if(!row) return;
+  row.innerHTML = COLORS.map((c,i) =>
+    `<div class="c-swatch${i===0?' sel':''}" style="background:${c.g}" data-idx="${i}" onclick="pickColor(${i})"></div>`
+  ).join('');
+}
+function pickColor(i){
+  selColor = COLORS[i];
+  document.querySelectorAll('.c-swatch').forEach((s,j) => s.classList.toggle('sel', j===i));
+}
+
+// ─── TOAST ────────────────────────────────────────────────────────────────
+function toast(msg, type='info'){
+  const icons = { success:'✓', error:'✕', info:'◈', warning:'⚠' };
+  const d = document.createElement('div');
+  d.className = `toast toast-${type}`;
+  d.innerHTML = `
+    <span class="toast-icon">${icons[type]||'◈'}</span>
+    <span class="toast-text">${msg}</span>
+    <span class="toast-x" onclick="this.parentElement.remove()">✕</span>`;
+  document.getElementById('toasts').appendChild(d);
+  setTimeout(()=>{
+    d.style.animation = 'tOut .3s ease forwards';
+    setTimeout(()=>d.remove(), 300);
+  }, 4000);
+}
+
+// ─── BOOT ─────────────────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
